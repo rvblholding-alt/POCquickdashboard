@@ -1,0 +1,443 @@
+
+<h2 class="sr-only">Dashboard intelligence investisseur à trois niveaux — thèse thématique, maillon, société avec drill-down timeline</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{display:grid;grid-template-columns:178px minmax(0,1fr);min-height:800px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.sb{background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column}
+.sb-top{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sb-name{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.sb-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.sb-sec{padding:10px 16px 4px;font-size:10px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.6px;margin-top:6px}
+.sb-row{display:flex;align-items:center;gap:8px;padding:7px 16px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;border-left:2px solid transparent;transition:all .1s}
+.sb-row:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.sb-row.on{color:var(--color-text-primary);font-weight:500;background:var(--color-background-primary);border-left-color:#185FA5}
+.sb-row i{font-size:15px;flex-shrink:0}
+.sb-div{height:0.5px;background:var(--color-border-tertiary);margin:8px 0}
+.m-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.main{display:flex;flex-direction:column;background:var(--color-background-primary)}
+.topbar{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:0.5px solid var(--color-border-tertiary);flex-shrink:0}
+.tb-title{font-size:13px;font-weight:500;color:var(--color-text-primary);flex:1}
+.tb-meta{font-size:11px;color:var(--color-text-tertiary)}
+.tb-badge{font-size:10px;padding:2px 8px;border-radius:20px;background:#FAEEDA;color:#633806;font-weight:500;cursor:pointer}
+.breadcrumb{display:flex;align-items:center;gap:6px;padding:8px 18px;border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px;color:var(--color-text-tertiary);flex-shrink:0}
+.bc-item{cursor:pointer;color:var(--color-text-tertiary);transition:color .1s}
+.bc-item:hover{color:var(--color-text-primary)}
+.bc-item.active{color:var(--color-text-primary);font-weight:500}
+.bc-sep{color:var(--color-border-secondary)}
+.content{padding:16px 18px;flex:1;overflow:auto}
+.view{display:none}
+.view.active{display:block}
+
+.level-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 9px;border-radius:20px;font-weight:500;margin-bottom:10px}
+.lv1{background:#E6F1FB;color:#0C447C}
+.lv2{background:#EEEDFE;color:#3C3489}
+.lv3{background:#EAF3DE;color:#27500A}
+
+.thesis-block{font-size:13px;line-height:1.8;color:var(--color-text-primary);padding:14px 16px;border-left:3px solid #185FA5;background:var(--color-background-secondary);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;margin-bottom:18px}
+
+.sec-label{font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:8px}
+
+.t-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:11px 13px;margin-bottom:7px;cursor:pointer;transition:border-color .1s}
+.t-card:hover{border-color:var(--color-border-secondary)}
+.t-card.open{border-color:#185FA5}
+.t-top{display:flex;align-items:flex-start;gap:10px}
+.t-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
+.ic-up{background:#EAF3DE;color:#3B6D11}
+.ic-risk{background:#FAEEDA;color:#854F0B}
+.ic-con{background:#FCEBEB;color:#A32D2D}
+.ic-watch{background:#EEEDFE;color:#534AB7}
+.t-title{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.t-prose{font-size:12px;color:var(--color-text-secondary);line-height:1.6}
+.t-proof{display:none;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.t-proof.open{display:block}
+.p-label{font-size:10px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.p-item{display:flex;align-items:flex-start;gap:7px;margin-bottom:5px;font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.p-dot{width:5px;height:5px;border-radius:50%;background:#185FA5;flex-shrink:0;margin-top:4px}
+.p-src{color:var(--color-text-tertiary);font-size:10px}
+.p-entity-btn{font-size:10px;padding:2px 7px;border-radius:4px;background:#E6F1FB;color:#0C447C;cursor:pointer;margin-left:4px;border:none;font-family:inherit}
+.p-entity-btn:hover{background:#B5D4F4}
+
+.maillon-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.m-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px 14px;cursor:pointer;transition:all .1s}
+.m-card:hover{border-color:var(--color-border-secondary);background:var(--color-background-secondary)}
+.m-card-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.m-card-name{font-size:12px;font-weight:500;color:var(--color-text-primary);flex:1}
+.m-card-count{font-size:10px;color:var(--color-text-tertiary)}
+.m-card-thesis{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.m-card-badges{display:flex;gap:4px;margin-top:7px}
+.mbadge{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:500}
+.mb-up{background:#EAF3DE;color:#27500A}
+.mb-risk{background:#FAEEDA;color:#633806}
+.mb-new{background:#E6F1FB;color:#0C447C}
+
+.co-header{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:14px}
+.co-av{width:36px;height:36px;border-radius:var(--border-radius-md);background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#0C447C;flex-shrink:0}
+.co-name{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.co-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:9px 11px}
+.stat-l{font-size:10px;color:var(--color-text-tertiary);margin-bottom:3px}
+.stat-v{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.stat-d{font-size:10px;margin-top:2px}
+.up{color:#3B6D11}.dn{color:#A32D2D}.ne{color:var(--color-text-tertiary)}
+
+.tl{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tl-item:last-child{border-bottom:none}
+.tl-l{display:flex;flex-direction:column;align-items:center;width:44px;flex-shrink:0;gap:3px}
+.tl-date{font-size:10px;color:var(--color-text-tertiary);text-align:center;line-height:1.3}
+.tl-d{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tl-r{flex:1}
+.tl-ev{font-size:11px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.tl-body{font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:3px}
+.tl-tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 5px;border-radius:3px;background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+</style>
+
+<div class="app">
+  <div class="sb">
+    <div class="sb-top">
+      <div class="sb-name">Dotscape</div>
+      <div class="sb-sub">Chaîne valeur IA · J+14</div>
+    </div>
+    <div class="sb-sec">Niveaux d'analyse</div>
+    <div class="sb-row on" id="nav-theme" onclick="goTheme()"><i class="ti ti-world" aria-hidden="true"></i> Thèse thématique</div>
+    <div class="sb-row" id="nav-maillons" onclick="goMaillons()"><i class="ti ti-layers-intersect" aria-hidden="true"></i> Par maillon</div>
+    <div class="sb-div"></div>
+    <div class="sb-sec">Maillons</div>
+    <div class="sb-row" onclick="goMaillon('energie')"><div class="m-dot" style="background:#BA7517"></div> Énergie</div>
+    <div class="sb-row" onclick="goMaillon('hardware')"><div class="m-dot" style="background:#185FA5"></div> Hardware</div>
+    <div class="sb-row" onclick="goMaillon('cloud')"><div class="m-dot" style="background:#0F6E56"></div> Cloud</div>
+    <div class="sb-row" onclick="goMaillon('modeles')"><div class="m-dot" style="background:#534AB7"></div> Modèles</div>
+    <div class="sb-row" onclick="goMaillon('applis')"><div class="m-dot" style="background:#993C1D"></div> Applications</div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="tb-title" id="tb-title">Thèse thématique — chaîne de valeur IA</span>
+      <span class="tb-badge" onclick="sendPrompt('Quels sont les événements critiques des dernières 24h sur la chaîne de valeur IA ? ↗')"><i class="ti ti-bell" style="font-size:10px;vertical-align:-1px" aria-hidden="true"></i> 2 alertes aujourd'hui</span>
+      <span class="tb-meta">Daily brief · 16 mai 2026</span>
+    </div>
+    <div class="breadcrumb" id="breadcrumb">
+      <span class="bc-item active" onclick="goTheme()">Chaîne de valeur IA</span>
+    </div>
+
+    <div class="content">
+
+      <div class="view active" id="view-theme">
+        <div class="level-badge lv1"><i class="ti ti-world" style="font-size:11px" aria-hidden="true"></i> Niveau 1 — thèse thématique</div>
+        <div class="thesis-block">
+          La chaîne de valeur IA est entrée dans une phase de <strong>contrainte physique</strong> après deux ans de contrainte logicielle. Le goulot ne se situe plus dans les modèles — il s'est déplacé vers le bas de chaîne : énergie, packaging avancé, refroidissement. Les hyperscalers accélèrent leurs engagements capex bien au-delà des prévisions (+$14Md pour Microsoft seul en Q3), tandis que les fournisseurs d'énergie et équipementiers ne peuvent pas absorber cette demande à la même vitesse. <strong>Ce désalignement n'est pas encore pleinement pricé.</strong>
+        </div>
+
+        <div class="sec-label">Tensions structurelles actives</div>
+        <div class="t-card" onclick="toggleProof(this)">
+          <div class="t-top">
+            <div class="t-icon ic-risk"><i class="ti ti-package" aria-hidden="true"></i></div>
+            <div>
+              <div class="t-title">CoWoS packaging — goulot d'étranglement en cascade</div>
+              <div class="t-prose">La capacité CoWoS de TSMC reste le facteur limitant sur les livraisons H200/B100. L'expansion annoncée (+35% H2) ne suffira pas. Impact en cascade : NVIDIA → hyperscalers → inference providers.</div>
+            </div>
+          </div>
+          <div class="t-proof">
+            <div class="p-label">Preuves — cliquer sur une entité pour voir sa timeline</div>
+            <div class="p-item"><div class="p-dot"></div><span>TSMC confirme expansion CoWoS +35% — insuffisant selon sell-side <span class="p-src">· Earnings, 16 mai</span><button class="p-entity-btn" onclick="event.stopPropagation();goCompany('TSMC','hardware')">Timeline TSMC</button></span></div>
+            <div class="p-item"><div class="p-dot"></div><span>Délais H200 : 6 à 14 semaines pour certains clients cloud <span class="p-src">· Supply chain checks, 10 mai</span><button class="p-entity-btn" onclick="event.stopPropagation();goCompany('NVIDIA','hardware')">Timeline NVIDIA</button></span></div>
+          </div>
+        </div>
+
+        <div class="t-card" onclick="toggleProof(this)">
+          <div class="t-top">
+            <div class="t-icon ic-risk"><i class="ti ti-bolt" aria-hidden="true"></i></div>
+            <div>
+              <div class="t-title">Énergie nucléaire — délai structurel entre contrats et mise en service</div>
+              <div class="t-prose">La demande en énergie 24/7 carbon-free dépasse la capacité de négociation des utilities nucléaires. Risque d'approvisionnement à horizon 2027-2028 si les contrats ne se signent pas en H2 2026.</div>
+            </div>
+          </div>
+          <div class="t-proof">
+            <div class="p-label">Preuves</div>
+            <div class="p-item"><div class="p-dot"></div><span>Constellation : discussions Three Mile Island, closing Q3 estimé <span class="p-src">· IR, 8 mai</span><button class="p-entity-btn" onclick="event.stopPropagation();goCompany('Constellation','energie')">Timeline</button></span></div>
+            <div class="p-item"><div class="p-dot"></div><span>Microsoft : objectif 100% nuclear-powered AI datacenters d'ici 2028 <span class="p-src">· PR, 14 mai</span><button class="p-entity-btn" onclick="event.stopPropagation();goCompany('Microsoft','cloud')">Timeline</button></span></div>
+          </div>
+        </div>
+
+        <div class="t-card" onclick="toggleProof(this)">
+          <div class="t-top">
+            <div class="t-icon ic-con"><i class="ti ti-arrows-exchange" aria-hidden="true"></i></div>
+            <div>
+              <div class="t-title">Compression inference vs marges applicatives — contradiction ouverte</div>
+              <div class="t-prose">-40% sur les prix inference en 6 mois bénéficie aux utilisateurs finaux mais comprime les marges des éditeurs. Signal émergent de saturation enterprise sur certains segments. La thèse "inference pas chère = croissance infinie" mérite d'être nuancée.</div>
+            </div>
+          </div>
+          <div class="t-proof">
+            <div class="p-label">Preuves</div>
+            <div class="p-item"><div class="p-dot"></div><span>Cursor : ARR $500M, croissance MoM ralentit 22% → 18% <span class="p-src">· Sources, 10 mai</span><button class="p-entity-btn" onclick="event.stopPropagation();goCompany('Cursor','applis')">Timeline</button></span></div>
+            <div class="p-item"><div class="p-dot"></div><span>OpenAI GPT-5 : pricing -30% vs GPT-4 <span class="p-src">· Annonce, 12 mai</span><button class="p-entity-btn" onclick="event.stopPropagation();goCompany('OpenAI','modeles')">Timeline</button></span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <div class="sec-label">Naviguer par maillon</div>
+          <div class="maillon-grid">
+            <div class="m-card" onclick="goMaillon('energie')">
+              <div class="m-card-header"><div class="m-dot" style="background:#BA7517"></div><span class="m-card-name">Énergie & infra physique</span><span class="m-card-count">38 soc.</span></div>
+              <div class="m-card-thesis">Demande nucléaire dépasse l'offre. Utilities sous pression de renouvellement.</div>
+              <div class="m-card-badges"><span class="mbadge mb-risk">2 alertes</span><span class="mbadge mb-new">3 signaux</span></div>
+            </div>
+            <div class="m-card" onclick="goMaillon('hardware')">
+              <div class="m-card-header"><div class="m-dot" style="background:#185FA5"></div><span class="m-card-name">Hardware & fondeurs</span><span class="m-card-count">42 soc.</span></div>
+              <div class="m-card-thesis">CoWoS = goulot principal. TSMC et NVIDIA au centre de la tension.</div>
+              <div class="m-card-badges"><span class="mbadge mb-risk">1 alerte</span><span class="mbadge mb-new">5 signaux</span></div>
+            </div>
+            <div class="m-card" onclick="goMaillon('cloud')">
+              <div class="m-card-header"><div class="m-dot" style="background:#0F6E56"></div><span class="m-card-name">Cloud & datacenter</span><span class="m-card-count">31 soc.</span></div>
+              <div class="m-card-thesis">Capex en réaccélération. Course d'armement entre hyperscalers.</div>
+              <div class="m-card-badges"><span class="mbadge mb-up">accélération</span><span class="mbadge mb-new">3 signaux</span></div>
+            </div>
+            <div class="m-card" onclick="goMaillon('modeles')">
+              <div class="m-card-header"><div class="m-dot" style="background:#534AB7"></div><span class="m-card-name">Modèles & labs</span><span class="m-card-count">28 soc.</span></div>
+              <div class="m-card-thesis">Compression des prix inference. GPT-5 change les règles du jeu.</div>
+              <div class="m-card-badges"><span class="mbadge mb-risk">contradiction</span><span class="mbadge mb-new">4 signaux</span></div>
+            </div>
+            <div class="m-card" onclick="goMaillon('applis')">
+              <div class="m-card-header"><div class="m-dot" style="background:#993C1D"></div><span class="m-card-name">Applications & tokens</span><span class="m-card-count">48 soc.</span></div>
+              <div class="m-card-thesis">Croissance forte mais signaux de saturation enterprise émergents.</div>
+              <div class="m-card-badges"><span class="mbadge mb-up">$500M ARR</span><span class="mbadge mb-new">6 signaux</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-maillon">
+        <div class="level-badge lv2"><i class="ti ti-layers-intersect" style="font-size:11px" aria-hidden="true"></i> Niveau 2 — thèse de maillon</div>
+        <div class="thesis-block" id="m-thesis"></div>
+        <div class="sec-label">Sociétés clés — cliquer pour voir la thèse société</div>
+        <div id="m-companies" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px"></div>
+        <div class="sec-label">Tensions propres au maillon</div>
+        <div id="m-tensions"></div>
+      </div>
+
+      <div class="view" id="view-company">
+        <div class="level-badge lv3"><i class="ti ti-building" style="font-size:11px" aria-hidden="true"></i> Niveau 3 — thèse société</div>
+        <div class="co-header">
+          <div class="co-av" id="co-av">TS</div>
+          <div>
+            <div class="co-name" id="co-name">TSMC</div>
+            <div class="co-sub" id="co-sub">Hardware & fondeurs · 5 signaux sur 14j</div>
+          </div>
+        </div>
+        <div class="thesis-block" id="co-thesis"></div>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-l">Signaux 14j</div><div class="stat-v" id="co-sig">5</div><div class="stat-d up" id="co-sig-d">+2 vs J-7</div></div>
+          <div class="stat"><div class="stat-l">Narratif</div><div class="stat-v" style="font-size:12px;margin-top:4px" id="co-nar">Contrainte supply</div></div>
+          <div class="stat"><div class="stat-l">Position dans thèse</div><div class="stat-v" style="font-size:11px;margin-top:4px" id="co-pos">Goulot central</div></div>
+        </div>
+        <div class="sec-label">Timeline — historique complet</div>
+        <div class="tl" id="co-tl"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var DATA = {
+  maillons: {
+    hardware: {
+      name: "Hardware & fondeurs", color: "#185FA5",
+      thesis: "Le maillon hardware est au cœur de la tension structurelle. TSMC concentre deux dynamiques opposées : une demande record portée par NVIDIA et les hyperscalers, et un goulot d'étranglement sur le packaging avancé CoWoS qui contraint les livraisons en cascade. ASML et les équipementiers voient leur carnet de commandes se renforcer mais sont exposés aux aléas réglementaires sur les exports.",
+      companies: ["NVIDIA","TSMC","ASML","Lam Research","Broadcom","Marvell"],
+      hot: ["NVIDIA","TSMC"],
+      tensions: [
+        {ic:"ic-risk",icon:"ti-package",title:"CoWoS : goulot persistant malgré expansion",prose:"L'expansion +35% H2 ne résoudra pas le backlog actuel. Les délais de livraison H200 s'allongent, créant une prime de rareté sur le marché secondaire.",src:"TSMC earnings · 16 mai"},
+        {ic:"ic-up",icon:"ti-trending-up",title:"NVIDIA : guidance Q3 en hausse de 22%",prose:"La demande datacenter et inference continue de dépasser les attentes. Nvidia maintient son pricing power malgré la concurrence AMD et les custom chips hyperscaler.",src:"Guidance NVIDIA · 14 mai"}
+      ]
+    },
+    energie: {
+      name: "Énergie & infra physique", color: "#BA7517",
+      thesis: "Le maillon énergie est devenu le nouveau facteur limitant de l'expansion AI. La demande en énergie 24/7 carbon-free des datacenters génère une pression sans précédent sur les utilities nucléaires. Constellation et Vistra se retrouvent en position de force pour négocier des PPA long terme, mais la capacité physique à livrer reste contrainte par des délais de remise en service de centrales vieillissantes.",
+      companies: ["Constellation","Vistra","Eaton","Vertiv","GE Vernova","NRG Energy"],
+      hot: ["Constellation","Vistra"],
+      tensions: [
+        {ic:"ic-risk",icon:"ti-bolt",title:"Délai structurel énergie nucléaire — risque 2027",prose:"Entre la décision de renouveler une centrale et la mise en service effective, il faut compter 18-36 mois. Les contrats signés aujourd'hui ne sécurisent pas l'approvisionnement avant 2027 au mieux.",src:"IR Constellation · 8 mai"},
+        {ic:"ic-up",icon:"ti-trending-up",title:"Vertiv et Eaton : refroidissement datacenter en surchauffe",prose:"Les systèmes de refroidissement et de distribution électrique pour datacenters sont en rupture de stock sur certaines références. Délais de livraison 20-30 semaines.",src:"Earnings Vertiv · 11 mai"}
+      ]
+    },
+    cloud: {
+      name: "Cloud & datacenter", color: "#0F6E56",
+      thesis: "Les hyperscalers ont basculé dans un mode de dépense sans précédent. Ce n'est plus un cycle capex — c'est une course d'armement avec des engagements pluriannuels qui rendent les annulations quasi impossibles. CoreWeave et les pure-play GPU cloud émergent comme bénéficiaires secondaires, mais leur capacité à scaler reste contrainte par la disponibilité des GPU.",
+      companies: ["Microsoft","AWS","Google","CoreWeave","Equinix","Meta"],
+      hot: ["Microsoft","CoreWeave"],
+      tensions: [
+        {ic:"ic-up",icon:"ti-trending-up",title:"Capex hyperscaler : +$14Md Microsoft en Q3 seul",prose:"Trois des quatre grands hyperscalers ont relevé leur guidance capex AI en Q1 2026. Engagements pluriannuels qui sécurisent la demande pour les équipementiers.",src:"10-Q Microsoft · 14 mai"},
+        {ic:"ic-watch",icon:"ti-question-mark",title:"CoreWeave : backlog inference non satisfait",prose:"La levée $1.5Md série D est entièrement motivée par un backlog de demandes inference que CoreWeave ne peut pas servir faute de GPU disponibles.",src:"PR CoreWeave · 8 mai"}
+      ]
+    },
+    modeles: {
+      name: "Modèles & labs", color: "#534AB7",
+      thesis: "Le maillon modèles subit une compression brutale des prix et une intensification concurrentielle. GPT-5 redéfinit le plancher de pricing, forçant les labs concurrents à s'aligner ou à se différencier sur des verticales spécifiques. La vraie tension est entre la course aux capacités (qui nécessite du capex compute massif) et la pression sur les revenus générée par la guerre des prix.",
+      companies: ["OpenAI","Anthropic","Mistral","xAI","Cohere","Inflection"],
+      hot: ["OpenAI"],
+      tensions: [
+        {ic:"ic-con",icon:"ti-arrows-exchange",title:"GPT-5 : -30% pricing — guerre des prix déclarée",prose:"OpenAI baisse ses prix API de 30% avec GPT-5. Tous les labs concurrents sont sous pression pour s'aligner, comprimant les marges sectorielles.",src:"Annonce OpenAI · 12 mai"},
+        {ic:"ic-watch",icon:"ti-question-mark",title:"Spécialisation verticale vs modèles généraux",prose:"Signal émergent : les labs qui survivent sont ceux qui se spécialisent (Cohere enterprise, Harvey legal). Les généralistes sont écrasés par l'effet d'échelle OpenAI.",src:"Analyse sectorielle · 13 mai"}
+      ]
+    },
+    applis: {
+      name: "Applications & tokens", color: "#993C1D",
+      thesis: "Le maillon applicatif est en phase de croissance forte mais les premiers signaux de saturation enterprise commencent à émerger. Cursor domine le coding AI avec $500M ARR, mais le ralentissement de croissance MoM signale un marché qui arrive à maturité sur certains segments. La consolidation commence — les acteurs sans différenciation claire seront absorbés ou marginalisés.",
+      companies: ["Cursor","Perplexity","Glean","Harvey","Cognition","Runway"],
+      hot: ["Cursor","Harvey"],
+      tensions: [
+        {ic:"ic-up",icon:"ti-trending-up",title:"Cursor : $500M ARR — mais croissance qui ralentit",prose:"Cursor domine le segment coding AI mais la croissance MoM passe de 22% à 18%. Premier signal de saturation sur les développeurs individuels — l'enterprise prend le relais.",src:"Sources secondaires · 10 mai"},
+        {ic:"ic-con",icon:"ti-arrows-exchange",title:"Consolidation enterprise AI — churn Glean/Copilot",prose:"Les budgets enterprise AI se concentrent sur 1-2 outils. Glean voit des arbitrages avec GitHub Copilot. Le marché ne supporte pas 10 outils AI par entreprise.",src:"X/LinkedIn · 12 mai"}
+      ]
+    }
+  },
+  companies: {
+    TSMC: {maillon:"hardware",sig:"5",sigd:"+2 vs J-7",nar:"Contrainte supply",pos:"Goulot central",
+      thesis:"TSMC est le nœud critique de la chaîne. Son monopole sur le packaging CoWoS en fait le principal goulot d'étranglement pour les livraisons GPU avancés. L'expansion annoncée est insuffisante. TSMC est simultanément en position de force commerciale et sous pression opérationnelle.",
+      tl:[
+        {d:"16 mai",dc:"#185FA5",ev:"Earnings Q1 2026",body:"Expansion CoWoS +35% confirmée pour H2. Revenue +28% YoY. Management prudent sur les délais.",tags:["capacity_capex","confirmé"]},
+        {d:"10 mai",dc:"#BA7517",ev:"Supply chain checks",body:"Délais livraison H200 allongés 6→14 semaines. Clients cloud en attente prioritaire.",tags:["supply_disruption","cross-maillon"]},
+        {d:"2 mai",dc:"#185FA5",ev:"N2 node update",body:"N2 en production pilote, rampe commerciale confirmée Q4 2026.",tags:["product_launch"]},
+        {d:"15 avr",dc:"#888780",ev:"Guidance annuelle",body:"Revenue guidance 2026 relevée à +25% YoY. Backlog record.",tags:["guidance_change"]}
+      ]},
+    NVIDIA: {maillon:"hardware",sig:"4",sigd:"+1 vs J-7",nar:"Demande soutenue",pos:"Bénéficiaire #1",
+      thesis:"NVIDIA maintient son pricing power et son dominance malgré la montée des custom chips (TPU, Trainium). La vraie question n'est pas la demande — elle est certaine — mais la capacité de TSMC à livrer les GPU à temps.",
+      tl:[
+        {d:"14 mai",dc:"#185FA5",ev:"Guidance Q3",body:"Revenue guidance +22% QoQ, porté par datacenter et inference.",tags:["guidance_change"]},
+        {d:"10 mai",dc:"#BA7517",ev:"Contrainte supply",body:"Impact CoWoS : -8% sur volumes estimés Q4. Délais livraison allongés.",tags:["supply_disruption"]},
+        {d:"28 avr",dc:"#185FA5",ev:"B100 ramp",body:"Blackwell B100 en rampe de production. Carnet de commandes 18 mois.",tags:["product_launch"]}
+      ]},
+    Microsoft: {maillon:"cloud",sig:"3",sigd:"+1 vs J-7",nar:"Capex accéléré",pos:"Driver macro",
+      thesis:"Microsoft est le principal driver macro de la tension dans la chaîne. Son engagement capex massif en Q3 ($14Md) génère des effets en cascade sur l'énergie, le hardware et l'inference. La vraie question : est-ce que la demande Azure AI justifie ces niveaux d'engagement ?",
+      tl:[
+        {d:"14 mai",dc:"#185FA5",ev:"Capex Q3 annonce",body:"$14Md capex AI Q3, guidance annuelle relevée à $80Md. Expansion 12 nouvelles régions Azure.",tags:["capacity_capex","cross-maillon"]},
+        {d:"10 mai",dc:"#534AB7",ev:"Nuclear deal update",body:"Discussions Three Mile Island en phase finale. Objectif 100% nuclear AI 2028.",tags:["regulatory"]},
+        {d:"3 mai",dc:"#185FA5",ev:"Azure AI revenue",body:"Azure AI +65% YoY. Copilot enterprise dépasse 1M de sièges payants.",tags:["guidance_change"]}
+      ]},
+    Constellation: {maillon:"energie",sig:"3",sigd:"nouveau",nar:"Position de force",pos:"Goulot énergie",
+      thesis:"Constellation est en position unique pour monétiser la demande AI en énergie nucléaire. Three Mile Island est la pièce maîtresse d'une stratégie de PPA long terme avec les hyperscalers. Le risque : les délais de renouvellement peuvent créer une fenêtre de rupture d'approvisionnement.",
+      tl:[
+        {d:"8 mai",dc:"#BA7517",ev:"Three Mile Island update",body:"Closing estimé Q3 2026. Contrat préliminaire avec Microsoft pour 835 MW sur 20 ans.",tags:["partnership_customer"]},
+        {d:"28 avr",dc:"#185FA5",ev:"Q1 earnings",body:"Revenue +18% YoY. Guidance relevée sur la base des discussions PPA en cours.",tags:["guidance_change"]},
+        {d:"10 avr",dc:"#888780",ev:"Régulateur NRC",body:"NRC confirme le calendrier de renouvellement de licence. Pas d'obstacle réglementaire majeur.",tags:["regulatory"]}
+      ]},
+    OpenAI: {maillon:"modeles",sig:"4",sigd:"+2 vs J-7",nar:"Guerre des prix",pos:"Market maker",
+      thesis:"OpenAI redéfinit les règles du jeu en baissant ses prix de 30% avec GPT-5. Cette décision comprime les marges de tout l'écosystème mais consolide la position d'OpenAI comme infrastructure de facto. La tension : cette stratégie nécessite un compute massif que même Microsoft peine à fournir.",
+      tl:[
+        {d:"12 mai",dc:"#534AB7",ev:"GPT-5 déploiement",body:"Déploiement progressif GPT-5. Pricing -30% vs GPT-4. Waitlist sur API en raison de contraintes compute.",tags:["product_launch","pricing_margin"]},
+        {d:"5 mai",dc:"#BA7517",ev:"API waitlist",body:"Capacité inference insuffisante pour absorber la demande GPT-5. File d'attente 2-4 semaines.",tags:["supply_disruption"]},
+        {d:"20 avr",dc:"#185FA5",ev:"Levée de fonds",body:"$40Md levés en série F. Valorisation $300Md.",tags:["partnership_customer"]}
+      ]},
+    Cursor: {maillon:"applis",sig:"3",sigd:"+1 vs J-7",nar:"Maturité marché",pos:"Leader coding AI",
+      thesis:"Cursor a gagné le segment coding AI mais montre les premiers signes de saturation sur les développeurs individuels. La prochaine bataille est l'enterprise — un marché différent avec des cycles de vente longs et une concurrence GitHub Copilot établie.",
+      tl:[
+        {d:"10 mai",dc:"#993C1D",ev:"ARR milestone",body:"$500M ARR confirmé. Croissance MoM : 18% (vs 22% en mars). Signal de ralentissement.",tags:["guidance_change"]},
+        {d:"2 mai",dc:"#185FA5",ev:"Enterprise launch",body:"Lancement Cursor Enterprise. Intégration SSO, audit logs, contrôles admin.",tags:["product_launch"]},
+        {d:"20 avr",dc:"#888780",ev:"Pricing update",body:"Nouveau tier $40/mois pour les gros consommateurs. Stratégie de monétisation plus agressive.",tags:["pricing_margin"]}
+      ]}
+  }
+};
+
+var crumbs = [];
+
+function setNav(id) {
+  document.querySelectorAll('.sb-row').forEach(x => x.classList.remove('on'));
+  if(id) document.getElementById(id) && document.getElementById(id).classList.add('on');
+}
+
+function setBreadcrumb(items) {
+  var bc = document.getElementById('breadcrumb');
+  bc.innerHTML = items.map((it,i) => {
+    var isLast = i === items.length-1;
+    var html = '<span class="bc-item'+(isLast?' active':'')+'" onclick="'+it.fn+'">'+it.label+'</span>';
+    if(!isLast) html += '<span class="bc-sep">/</span>';
+    return html;
+  }).join('');
+}
+
+function showView(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+}
+
+function goTheme() {
+  showView('theme');
+  setNav('nav-theme');
+  document.getElementById('tb-title').textContent = 'Thèse thématique — chaîne de valeur IA';
+  setBreadcrumb([{label:'Chaîne de valeur IA',fn:'goTheme()'}]);
+}
+
+function goMaillons() {
+  showView('theme');
+  setNav('nav-maillons');
+  document.getElementById('tb-title').textContent = 'Thèse thématique — chaîne de valeur IA';
+  setBreadcrumb([{label:'Chaîne de valeur IA',fn:'goTheme()'}]);
+}
+
+function goMaillon(id) {
+  var d = DATA.maillons[id];
+  document.getElementById('m-thesis').textContent = d.thesis;
+  var cpills = document.getElementById('m-companies');
+  cpills.innerHTML = d.companies.map(c => {
+    var hot = d.hot.indexOf(c) >= 0;
+    return '<span style="font-size:11px;padding:3px 9px;border-radius:20px;cursor:pointer;border:0.5px solid '+(hot?'#85B7EB':'var(--color-border-tertiary)')+';background:'+(hot?'#E6F1FB':'var(--color-background-primary)')+';color:'+(hot?'#0C447C':'var(--color-text-secondary)')+'" onclick="goCompany(\''+c+'\',\''+id+'\')">'+(hot?'<i class="ti ti-trending-up" style="font-size:10px;vertical-align:-1px;margin-right:3px" aria-hidden="true"></i>':'')+c+'</span>';
+  }).join('');
+  var tens = document.getElementById('m-tensions');
+  tens.innerHTML = d.tensions.map(t => '<div class="t-card"><div class="t-top"><div class="t-icon '+t.ic+'"><i class="ti '+t.icon+'" aria-hidden="true"></i></div><div><div class="t-title">'+t.title+'</div><div class="t-prose">'+t.prose+'</div><div style="font-size:10px;color:var(--color-text-tertiary);margin-top:4px">'+t.src+'</div></div></div></div>').join('');
+  showView('maillon');
+  setNav(null);
+  document.getElementById('tb-title').textContent = 'Thèse maillon — '+d.name;
+  setBreadcrumb([
+    {label:'Chaîne de valeur IA',fn:'goTheme()'},
+    {label:d.name,fn:'goMaillon(\''+id+'\')'}
+  ]);
+}
+
+function goCompany(name, maillonId) {
+  var d = DATA.companies[name];
+  if(!d) {
+    var m = DATA.maillons[maillonId||'hardware'];
+    document.getElementById('co-av').textContent = name.slice(0,2).toUpperCase();
+    document.getElementById('co-name').textContent = name;
+    document.getElementById('co-sub').textContent = (m?m.name:'') + ' · données en cours de collecte';
+    document.getElementById('co-thesis').textContent = 'Thèse en cours de construction — données insuffisantes pour ce PoC.';
+    document.getElementById('co-sig').textContent = '—';
+    document.getElementById('co-sig-d').textContent = '';
+    document.getElementById('co-nar').textContent = '—';
+    document.getElementById('co-pos').textContent = '—';
+    document.getElementById('co-tl').innerHTML = '<div style="font-size:12px;color:var(--color-text-tertiary);padding:12px 0">Timeline en construction.</div>';
+  } else {
+    var m = DATA.maillons[d.maillon];
+    document.getElementById('co-av').textContent = name.slice(0,2).toUpperCase();
+    document.getElementById('co-name').textContent = name;
+    document.getElementById('co-sub').textContent = (m?m.name:'') + ' · '+d.sig+' signaux sur 14j';
+    document.getElementById('co-thesis').textContent = d.thesis;
+    document.getElementById('co-sig').textContent = d.sig;
+    document.getElementById('co-sig-d').textContent = d.sigd;
+    document.getElementById('co-sig-d').className = 'stat-d up';
+    document.getElementById('co-nar').textContent = d.nar;
+    document.getElementById('co-pos').textContent = d.pos;
+    document.getElementById('co-tl').innerHTML = d.tl.map(t =>
+      '<div class="tl-item"><div class="tl-l"><div class="tl-date">'+t.d+'</div><div class="tl-d" style="background:'+t.dc+'"></div></div><div class="tl-r"><div class="tl-ev">'+t.ev+'</div><div class="tl-body">'+t.body+'</div><div class="tl-tags">'+t.tags.map(g=>'<span class="tag">'+g+'</span>').join('')+'</div></div></div>'
+    ).join('');
+  }
+  showView('company');
+  setNav(null);
+  document.getElementById('tb-title').textContent = name + ' — thèse société';
+  var mid = maillonId || (d&&d.maillon) || 'hardware';
+  var mn = DATA.maillons[mid] ? DATA.maillons[mid].name : mid;
+  setBreadcrumb([
+    {label:'Chaîne de valeur IA',fn:'goTheme()'},
+    {label:mn,fn:'goMaillon(\''+mid+'\')'},
+    {label:name,fn:'goCompany(\''+name+'\',\''+mid+'\')'}
+  ]);
+}
+
+function toggleProof(card) {
+  var p = card.querySelector('.t-proof');
+  if(p) { var o = p.classList.toggle('open'); card.classList.toggle('open',o); }
+}
+</script>
